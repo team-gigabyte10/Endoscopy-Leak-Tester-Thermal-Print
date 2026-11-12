@@ -116,7 +116,7 @@ When the 12V air pump motor starts up, it draws a massive inrush current spike a
 | :--- | :--- | :--- | :--- |
 | **Idle / Rest** | `LOW` (Pump OFF) | `LOW` (Valve OFF / 0V) | Gate CLOSED by internal spring at rest (0 power) |
 | **Pumping** | `HIGH`/PWM (Pump ON) | `LOW` (Valve OFF / 0V) | Gate CLOSED by spring, chamber seals & inflates |
-| **Holding Test** | `LOW` (Pump OFF) | `LOW` (Valve OFF / 0V) | Gate CLOSED by spring, chamber sealed for 2 min (120s) test |
+| **Holding Test** | `LOW` (Pump OFF) | `LOW` (Valve OFF / 0V) | Gate CLOSED by spring, chamber sealed for 1 min (60s) test |
 | **Exhaust / Vent** | `LOW` (Pump OFF) | `HIGH`/PWM (Valve ON) | Solenoid pulls gate OPEN to dump air (10s) |
 
 ---
@@ -171,14 +171,14 @@ Delicate endoscopes (Olympus, Pentax, Karl Storz, Fujifilm) can suffer catastrop
      - **Stabilization Settling**: Pump shuts off and system waits **600ms** for airflow kinetic energy to dissipate and electrical lines to stabilize.
      - **Closed-Loop Top-Up**: The true static settled pressure is sampled with the pump OFF. If it settles slightly below 320 mmHg, calibrated micro-pulses gently nudge static pressure to $\ge$ **320 mmHg**.
    - Safety cutoff automatically stops the pump and vents if pressure is not reached within 15 seconds.
-3. **Holding Phase (2 minutes / 120 seconds)**:
+3. **Holding Phase (1 minute / 60 seconds)**:
    - Double-beep signals true static target pressure achieved ($\ge 320$ mmHg).
    - **STSY033 valve remains OFF (gate closed)**, sealing the air chamber with zero power and zero heat.
-   - System monitors hold for 2 minutes with live countdown and continuous sensor integrity & overpressure monitoring.
+   - System monitors hold for 1 minute with live countdown and continuous sensor integrity & overpressure monitoring.
 4. **Evaluation & Result Tone**:
-   - System evaluates final pressure and drop.
-   - If `endPressure >= 310.0 mmHg` (drop $\le 10$ mmHg) $\rightarrow$ **PASS** (pleasant ascending chime).
-   - If `endPressure < 310.0 mmHg` (drop $> 10$ mmHg) $\rightarrow$ **FAIL** (repeating low warning pulses).
+   - System evaluates pressure drop (`startPressure - endPressure`).
+   - If `startPressure - endPressure <= 10.0 mmHg` $\rightarrow$ **PASS** (pleasant ascending chime).
+   - If `startPressure - endPressure > 10.0 mmHg` $\rightarrow$ **FAIL** (repeating low warning pulses).
 5. **Air Exhaust (10 Seconds)**:
    - **STSY033 valve turns ON (gate opens)**: Energized via pull-in pulse followed by holding PWM to pull the solenoid open against backpressure and exhaust pressurized air to atmosphere.
    - The LCD displays live pressure drop during the 10-second venting period.

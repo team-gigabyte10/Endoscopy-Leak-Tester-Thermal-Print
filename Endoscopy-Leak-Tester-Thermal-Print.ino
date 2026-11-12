@@ -71,8 +71,8 @@ const int adcSpan300 = 280; // ADC span for 300 mmHg reference
 
 // --- Test Parameters ---
 const float targetPressure = 320.0;        // Target pressure to reach (mmHg)
-const unsigned long testDuration = 120000; // Leak test duration: 2 minutes (120 seconds in ms)
-const float passPressureThreshold = 310.0; // Minimum pressure at end for PASS (mmHg)
+const unsigned long testDuration = 60000; // Leak test duration: 1 minute (60 seconds in ms)
+const float maxAllowedDrop = 10.0; // Maximum allowed pressure drop (Start - End) for PASS (mmHg)
 const unsigned long valveReleaseDuration = 10000; // Venting duration: 10 seconds
 
 // --- Safety & Sensor Protection Thresholds ---
@@ -728,15 +728,15 @@ void startTest() {
   // Baseline static start pressure after full stabilization (guaranteed >= 320 mmHg)
   float startPressure = readPressure();
   lcd.clear();
-  lcd.print("Holding 2m...");
+  lcd.print("Holding 1m...");
 
-  // Step 3: Hold for testDuration (2 minutes) while Valve stays OFF (gate closed, holding pressure)
+  // Step 3: Hold for testDuration (1 minute) while Valve stays OFF (gate closed, holding pressure)
   unsigned long holdStartTime = millis();
   int lastRemainingSec = -1;
   while (millis() - holdStartTime < testDuration) {
     float currentPressure = readPressure();
 
-    // Safety checks during 2 min hold
+    // Safety checks during 1 min hold
     if (currentPressure < 0.0 || sensorFault) {
       emergencyStop("Sensor Lost Hold");
       return;
@@ -749,7 +749,7 @@ void startTest() {
       }
     }
 
-    // Dynamic countdown display on line 0 (e.g., Hold: 1m 59s)
+    // Dynamic countdown display on line 0 (e.g., Hold: 0m 59s)
     unsigned long elapsed = millis() - holdStartTime;
     int remainingSec = (testDuration > elapsed) ? (int)((testDuration - elapsed + 999) / 1000) : 0;
     if (remainingSec != lastRemainingSec) {
@@ -779,7 +779,7 @@ void startTest() {
     return;
   }
   float pressureDrop = startPressure - endPressure;
-  bool passed = (endPressure >= passPressureThreshold);
+  bool passed = (pressureDrop <= maxAllowedDrop);
 
   // Step 5: Display Result & Sound Alert
   lcd.clear();
