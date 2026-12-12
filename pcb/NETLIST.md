@@ -1,53 +1,49 @@
-# KiCad-Ready Netlist & Schematic Reference
+# Verified v3 Netlist & Single-Sided PCB Reference (L293D Edition)
 
-This netlist maps every electrical connection for the **Endoscopy Leak Tester PCB**, matching [Endoscopy-Leak-Tester-Thermal-Print.ino](../Endoscopy-Leak-Tester-Thermal-Print.ino) and [pcb/BOM.csv](BOM.csv).
+This netlist matches the **automated DRC-verified single-sided PCB** (`0` shorts, `0` open nets, minimum clearance `0.74 mm >= 0.60 mm` — see [DRC_REPORT.txt](DRC_REPORT.txt)), [BOM.csv](BOM.csv), and [Endoscopy-Leak-Tester-Thermal-Print.ino](../Endoscopy-Leak-Tester-Thermal-Print.ino).
 
 ---
 
-## 1. Power Rails & Star Grounding
+## 1. Power Rails & Star Grounding (Single-Sided Bottom Layer)
 
 | Net Name | Connected Pins | Trace Width | Notes |
 | :--- | :--- | :--- | :--- |
-| `+12V_IN` | `J1.1 (+)` &rarr; `D1 (Anode)` | 1.5–2.0 mm | Raw 12V input before reverse-polarity diode |
-| `+12V` | `D1 (Cathode)` &rarr; `C1 (+)`, `U4 (VIN+)`, `U2.8 (VCC2)`, `TP1` | 1.5–2.0 mm | Protected +12V motor/buck rail |
-| `+5V` | `U4 (VOUT+)` &rarr; `C2 (+)`, `C7.1`, `U1 (VIN/5V)`, `U2.1 (1,2EN)`, `U2.9 (3,4EN)`, `U2.16 (VCC1)`, `U3.2 (VS)`, `C5.1`, `C8.1`, `LCD1.2 (VDD)`, `R4.1`, `RV1.1`, `K1 (Coil+)`, `D3 (Cathode)`, `TP2` | 0.8–1.0 mm | Regulated +5V (>= 2A) logic & sensor rail |
-| `+3V3` | `U1 (3V3)` &rarr; `U5 (VCC)`, `R6.1`, `R7.1`, `TP3` | 0.4–0.5 mm | ESP32 onboard 3.3V output |
-| `GND_PWR` | `J1.2 (-)` &rarr; `C1 (-)`, `U4 (GND)`, `U2.4`, `U2.5`, `U2.12`, `U2.13`, `U2.7 (2A)`, `U2.15 (4A)`, `J2.2 (Pump -)`, `D2 (Anode)`, `C4.2`, `J3.2 (Valve -)`, `Q1 (Emitter)` | 1.5–2.0 mm | High-current return; ties to `GND` at `J1.2` Star Point |
-| `GND` | `J1.2 (-)` &rarr; `C2 (-)`, `C3 (-)`, `C7.2`, `U1 (GND)`, `U3.3 (GND)`, `C5.2`, `C8.2`, `D4 (Anode)`, `LCD1.1 (VSS)`, `LCD1.5 (RW)`, `LCD1.16 (K)`, `RV1.3`, `U5 (GND)`, `J4.2`, `C6.2`, `BZ1.2`, `TP4` | 0.4 mm / Pour | Clean logic & analog ground plane |
+| `+12V_IN` | `J1.1 (+)` &rarr; `F1.1` | 2.5 mm | Raw 12V (3A–5A) adapter input |
+| `+12V_FUSED` | `F1.2` &rarr; `D1.A` | 2.5 mm | Protected by 5A fuse `F1` |
+| `+12V` | `D1.K` &rarr; `C1 (+)`, `U4 (IN+)`, `U6 (IN+)`, `C10.1`, `U2.8 (VCC2)` | 2.5 mm | Protected +12V rail (necks to 0.9 mm at `U2.8`) |
+| `+9V_PRT` | `U6 (OUT+)` &rarr; `C9 (+)`, `J6.2 (Printer VIN)` | 2.0 mm | Dedicated +9.0V rail for T7-US printer |
+| `+5V` | `U4 (OUT+)` &rarr; `C11.1`, `U2.16 (VCC1)`, `U2.1 (1,2EN)`, `U2.9 (3,4EN)`, `C2 (+)`, `U1.L15 (VIN)`, `U3.1 (GZP191 VCC)` | 1.5 mm | Regulated +5.0V rail |
+| `+3V3` | `U1.R15 (3V3)` &rarr; `TFT1.1 (VCC)`, `R4.1`, `U5.1 (RTC VCC)` | 1.0 mm | ESP32 onboard 3.3V output (~100 mA total) |
+| `GND` (Star) | Star Point at `J1.2`: **Power (2.5 mm)** `C1-`, `U4 IN-`, `J2-`, `C5.2`, `BZ1-`, `U6 IN-`, `C10.2`, `U2 (4,5,12,13,15)`; **Reg (2.0 mm)** `U6 OUT-`, `C9-`, `J6.1`, `U4 OUT-`, `C11.2`, `C6.2`, `J3-`; **Logic (1.2 mm)** `C2-`, `C3-`, `U1 (L14/R14)`, `R7.2`, `R8.2`, `J4.2`, `J5.4`, `R2.2`, `U3.2`, `U5.2`, `TFT1.2` | 1.2–2.5 mm | Three separate Star Ground branches from `J1.2` |
 
 ---
 
-## 2. ESP32 (`U1`) GPIO Netlist
+## 2. Corrected 30-Pin DOIT ESP32 (`U1`, `25.4 mm` Row Spacing)
 
-| ESP32 Pin | Net Name | Destination Pin(s) | Protection / Conditioning |
+| Left Pin | Net | Connects To | Right Pin | Net | Connects To |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `L1 (EN)` | `ESP_EN` | `C3 (+)` &rarr; `GND` | `R1 (D23)` | `IO23_MOSI` | `TFT1.6 (MOSI)` |
+| `L4 (D34)` | `IO34_ADC` | `R1.2 / R2.1` (GZP191 divider) | `R2 (D22)` | `IO22_SCL` | `U5.4 (RTC SCL)` |
+| `L6 (D32)` | `IO32_SPK` | `U2.7 (L293D 2A)` | `R5 (D21)` | `IO21_SDA` | `U5.3 (RTC SDA)` |
+| `L8 (D25)` | `IO25_SOL` | `R8.1` (10k PD) &rarr; `U2.10 (3A)` | `R7 (D18)` | `IO18_SCK` | `TFT1.7 (SCK)` |
+| `L9 (D26)` | `IO26_PUMP` | `R7.1` (10k PD) &rarr; `U2.2 (1A)` | `R8 (D5)` | `IO5_CS` | `TFT1.3 (CS)` |
+| `L10 (D27)` | `IO27_BTN` | `J4.1` (Start Button) | `R10 (RX2/16)` | `IO16_RST` | `TFT1.4 (RST)` |
+| `L13 (D13)` | `IO13_PRT` | `J5.3` (T7-US Printer `RX`) | `R11 (D4)` | `IO4_DC` | `TFT1.5 (DC)` |
+| `L14 (GND)` | `GND` | Logic GND | `R14 (GND)` | `GND` | Logic GND |
+| `L15 (VIN)` | `+5V` | `C2 (+)` / `U4 OUT+` | `R15 (3V3)` | `+3V3` | `TFT1.1`, `R4.1`, `U5.1` |
+
+*(Unused strapping/USB pins `D12`, `D14`, `D15`, `D2`, `TX0`, `RX0`, `VP`, `VN`, `D35`, `D33`, `D19`, `TX2` are left unconnected.)*
+
+---
+
+## 3. L293D (`U2`) & Peripheral Sub-Nets
+
+| Net Name | Connected Pins | Width | Notes |
 | :--- | :--- | :--- | :--- |
-| `EN` | `ESP_EN` | `C3 (+)` | `10uF` cap to `GND` for reliable auto-reset / flashing |
-| `GPIO 34` | `PRESSURE_ADC` | `R2.2`, `D4 (Cathode)`, `TP5` | `R2` (1k&Omega;) from `U3.1 (VOUT)`; `D4` (3.3V Zener) to `GND` |
-| `GPIO 26` | `PUMP_PWM` | `U2.2 (1A)` | 12V Air Pump control |
-| `GPIO 25` | `VALVE_PWM` | `U2.10 (3A)` | STSY033 Release Valve control |
-| `GPIO 23` | `RELAY_CTRL` | `R3.1` | `R3` (1k&Omega;) to `Q1 (Base)` |
-| `GPIO 32` | `BUZZER_SIG` | `R5.1` | `R5` (100&Omega;) to `BZ1.1 (+)` |
-| `GPIO 27` | `START_BTN` | `J4.1`, `C6.1` | `C6` (100nF) to `GND` for hardware debounce |
-| `GPIO 21` | `I2C_SDA` | `U5 (SDA)`, `R6.2` | 4.7k&Omega; pull-up to `+3V3` (optional) |
-| `GPIO 22` | `I2C_SCL` | `U5 (SCL)`, `R7.2` | 4.7k&Omega; pull-up to `+3V3` (optional) |
-| `GPIO 4` | `LCD_RS` | `LCD1.4 (RS)` | 16x2 LCD Register Select |
-| `GPIO 15` | `LCD_EN` | `LCD1.6 (EN)` | *Note:* Strapping pin; optional jumper to `GPIO 13` |
-| `GPIO 16` | `LCD_D4` | `LCD1.11 (D4)` | 4-bit data bus |
-| `GPIO 17` | `LCD_D5` | `LCD1.12 (D5)` | 4-bit data bus |
-| `GPIO 18` | `LCD_D6` | `LCD1.13 (D6)` | 4-bit data bus |
-| `GPIO 19` | `LCD_D7` | `LCD1.14 (D7)` | 4-bit data bus |
-
----
-
-## 3. Actuator & Analog Sub-Nets
-
-| Net Name | Connected Pins | Notes |
-| :--- | :--- | :--- |
-| `PUMP_DRIVE` | `U2.3 (1Y)` &rarr; `J2.1 (Pump +)`, `D2 (Cathode)`, `C4.1` | 1.5 mm trace; flyback diode `D2` & `100nF` cap `C4` across `J2` |
-| `VALVE_RAW` | `U2.11 (3Y)` &rarr; `R1.1` | 1.0 mm trace to 2W resistor `R1` (27&Omega;–33&Omega;) |
-| `VALVE_DRIVE` | `R1.2` &rarr; `J3.1 (Valve +)` | Drops ~11V down to ~3.7V for STSY033 coil |
-| `RELAY_COIL_SW` | `K1 (Coil-)` &rarr; `D3 (Anode)`, `Q1 (Collector)` | Low-side NPN switch |
-| `SENSOR_VOUT` | `U3.1 (VOUT)` &rarr; `R2.1` | Keep away from `PUMP_DRIVE` and `+12V` |
-| `LCD_VO` | `RV1.2 (Wiper)` &rarr; `LCD1.3 (VO)` | Contrast adjustment |
-| `LCD_LED_A` | `R4.2` &rarr; `LCD1.15 (A)` | 220&Omega; backlight current limiter |
-| `RELAY_COM/NO/NC` | `K1 (COM/NO/NC)` &rarr; `J5.1`, `J5.2`, `J5.3` | Keep high-clearance isolation from low-voltage logic |
+| `PUMP_OUT` | `U2.3 (1Y)` &rarr; `C5.1`, `J2.1 (Pump +)` | 1.5 mm | 12V Air Pump (`< 600 mA`), built-in L293D clamp diodes |
+| `SOL_OUT` | `U2.11 (3Y)` &rarr; `C6.1`, `J3.1 (Solenoid +)` | 1.5 mm | 12V Solenoid Valve (`< 600 mA`), built-in L293D clamp diodes |
+| `SPK_RAW` | `U2.6 (2Y)` &rarr; `R3.1` | 1.0 mm | `100 Ohm 1W` series limiter |
+| `SPK_CAP` | `R3.2` &rarr; `C4 (+)` | 1.0 mm | `100 uF 16V` DC-blocking cap |
+| `SPK_OUT` | `C4 (-)` &rarr; `BZ1 (+)` | 1.0 mm | 5V Passive Buzzer / Small Speaker |
+| `GZP_RAW` | `U3.3 (VOUT)` &rarr; `R1.1` | 0.6 mm | `10k / 20k` divider scales `0.5–4.5V` to `0.33–3.0V` |
+| `TFT_LED` | `R4.2` &rarr; `TFT1.8 (LED)` | 0.8 mm | `15 Ohm` backlight limiter from `+3.3V` |

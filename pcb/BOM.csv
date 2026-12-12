@@ -1,33 +1,31 @@
 Designator,Component,Value / Part Number,Package / Footprint,Qty,Rating / Notes
-U1,ESP32 Module,ESP32-DevKitC / ESP32U (2x19 or 2x15 Female Header),2.54mm Pin Header Socket,1,3.3V logic; leave antenna area copper-free
-U2,Dual H-Bridge Motor Driver,L293D (with 16-pin DIP Socket),DIP-16 (7.62mm),1,Drives 12V Pump (Ch1) & 3.7V Valve (Ch3)
-U3,Differential Pressure Sensor,MPX5500DP,6-Pin SIP (NXP 1351-01) or 3-Pin Header,1,0–500 kPa; 5V supply; analog out
-U4,5V Buck Converter Module,LM2596 / MP1584 (12V to 5V >=2A),THT Module Header / SMD,1,Provides regulated +5V >= 2A for ESP32/LCD/Relay
-U5,Real-Time Clock Module,DS3231 RTC Module (4-Pin Header),1x4 2.54mm Female Header,1,I2C (SDA=21 SCL=22); 3.3V or 5V compatible
-LCD1,16x2 Character LCD,1602A LCD (16-Pin Header),1x16 2.54mm Female Header,1,4-bit mode (RS/EN/D4-D7) + backlight
-K1,5V SPDT Relay,SRD-05VDC-SL-C (or 3-Pin Header for Module),THT Relay / 1x3 Header,1,3-second startup pulse via GPIO 23
-Q1,NPN Switching Transistor,2N2222A or S8050,TO-92,1,Drives K1 relay coil from GPIO 23
-D1,Schottky Power Diode,SS34 (3A 40V) or 1N5822,DO-214AB / DO-201AD,1,12V reverse-polarity input protection
-D2,Flyback Diode (Pump),1N4007 or 1N5819,DO-41,1,Across Pump (+) and (-) terminals
-D3,Flyback Diode (Relay),1N4148 or 1N4007,DO-35 / DO-41,1,Across K1 relay coil
-D4,Zener Protection Diode,1N4728A or BZX55C3V3 (3.3V),DO-35 / DO-41,1,Clamps MPX5500DP VOUT to max 3.3V at GPIO 34
-R1,Power Resistor (Valve Drop),27 Ohm - 33 Ohm,Axial 2W THT,1,Drops ~11V from L293D 3Y to ~3.7V for STSY033 valve
-R2,ADC Protection Resistor,1 kOhm,0805 / 1/4W Axial,1,Series current limit between MPX5500DP VOUT and GPIO 34
-R3,Relay Base Resistor,1 kOhm,0805 / 1/4W Axial,1,Between GPIO 23 and Q1 Base
-R4,LCD Backlight Resistor,220 Ohm,0805 / 1/4W Axial,1,Current limit for LCD1 Pin 15 (LED+)
-R5,Buzzer Series Resistor,100 Ohm,0805 / 1/4W Axial,1,Between GPIO 32 and BZ1 (+)
-R6-R7,I2C Pull-Up Resistors,4.7 kOhm,0805 / 1/4W Axial,2,SDA/SCL pull-ups to +3.3V (optional if module has them)
-RV1,LCD Contrast Trimpot,10 kOhm Potentiometer,3296W / Bourns 3362P,1,Adjusts LCD1 Pin 3 (VO) contrast
-C1,12V Bulk Electrolytic Cap,1000 uF 25V/35V,Radial 10x16mm,1,12V rail inrush buffer near L293D VCC2
-C2,5V Logic Bulk Cap,470 uF 16V,Radial 8x12mm,1,5V rail stabilization near ESP32 VIN & LCD
-C3,ESP32 Auto-Reset Cap,10 uF 16V,Radial 5x11mm,1,Between ESP32 EN and GND (fixes upload connection)
-C4-C7,Decoupling Ceramic Caps,100 nF (0.1 uF) 50V,0805 / Ceramic Disc,4,1x Pump terminals; 1x MPX5500DP VS; 1x Button debounce; 1x ESP32 5V
-C8,Sensor Bypass Cap,10 nF 50V,0805 / Ceramic Disc,1,MPX5500DP VS pin (per datasheet)
-BZ1,Piezo Speaker / Buzzer,5V Passive Piezo Buzzer,12mm THT or 2-Pin JST-XH,1,Driven by tone/PWM on GPIO 32
-J1,12V DC Power Input,2-Pin 5.08mm Screw Terminal or DC-005 Jack,THT Terminal / Jack,1,Main +12V (>=2A) DC input
-J2,12V Air Pump Connector,2-Pin JST-XH (2.54mm) or 5.08mm Terminal,THT 2-Pin,1,Connects 12V Air Pump (+) and (-)
-J3,STSY033 Valve Connector,2-Pin JST-XH (2.54mm) or 5.08mm Terminal,THT 2-Pin,1,Connects 3.7V STSY033 Valve (+) and (-)
-J4,Start Button Connector,2-Pin JST-XH (2.54mm),THT 2-Pin,1,External Normally-Open push button
-J5,Relay Output Terminal,3-Pin 5.08mm Screw Terminal,THT 3-Pin,1,Auxiliary Relay COM / NO / NC contacts
-TP1-TP5,Test Points,+12V / +5V / +3.3V / GND / ADC_P,1.5mm THT Pad,5,Multimeter probing during bring-up
+U1,ESP32 Module,30-Pin DOIT ESP32 DevKit (25.4mm row spacing),2x15 2.54mm Female Header,1,Antenna at top over keep-out zone
+U2,Dual H-Bridge Motor Driver,L293D (with 16-pin DIP Socket),DIP-16 (7.62mm),1,Ch1=12V Pump (<600mA); Ch2=5V Buzzer; Ch3=12V Solenoid (<600mA); built-in flyback diodes
+U3,Air Pressure Sensor Module,GZP191 Analog Module (0.5V-4.5V),1x3 2.54mm Female Header,1,5V supply; VOUT scaled via R1/R2 divider to D34
+U4,5V Buck Converter Module,LM2596 (12V to 5.0V),4-Pin Module Header,1,SET TO 5.0V BEFORE INSERTING ESP32; powers ESP32/L293D logic/GZP191
+U5,Real-Time Clock Module,DS3231 RTC Module,1x4 2.54mm Female Header,1,3.3V supply; I2C (SDA=D21 SCL=D22)
+U6,9V Buck Converter Module,LM2596 (12V to 9.0V),4-Pin Module Header,1,SET TO 9.0V BEFORE CONNECTING PRINTER; dedicated to T7-US printer
+TFT1,2.4" SPI TFT LCD,ILI9341 240x320 SPI TFT (No Touch),1x9 2.54mm Female Header,1,3.3V supply; VSPI (CS=D5 RST=D16 DC=D4 MOSI=D23 SCK=D18 LED via R4)
+F1,Main Input Fuse,5A Fast-Blow Fuse + PCB Holder,5x20mm PCB Fuse Holder (22.86mm),1,Short-circuit protection on +12V input
+D1,Schottky Power Diode,SB560 (5A 60V),DO-201AD Axial (15.24mm),1,Reverse-polarity protection on +12V input
+R1,ADC Divider Top Resistor,10 kOhm,1/4W Axial THT,1,Between GZP191 VOUT and ESP32 D34
+R2,ADC Divider Bottom Resistor,20 kOhm,1/4W Axial THT,1,Between ESP32 D34 and Logic GND (scales 4.5V max to 3.0V)
+R3,Buzzer Limiting Resistor,100 Ohm,1W Axial THT,1,Current-limits L293D 2Y (~11V) for 5V passive buzzer
+R4,TFT Backlight Resistor,15 Ohm (10-22 Ohm),1/4W Axial THT,1,Limits TFT LED backlight current from +3.3V
+R7-R8,Boot Pull-Down Resistors,10 kOhm,1/4W Axial THT,2,Keeps L293D 1A (Pump) & 3A (Solenoid) safely OFF during ESP32 boot
+C1,12V Bulk Electrolytic Cap,470 uF 25V,Radial 10mm (5.08mm pitch),1,Buffers 12V pump & solenoid inrush surge
+C2,5V Logic Bulk Cap,470 uF 16V,Radial 8mm (5.08mm pitch),1,Stabilizes ESP32 VIN during WiFi RF spikes (prevents boot-loop)
+C3,ESP32 Auto-Upload Cap,10 uF 16V,Radial 5mm (5.08mm pitch),1,Between ESP32 EN and Logic GND (fixes flashing error)
+C4,Buzzer DC-Blocking Cap,100 uF 16V,Radial 6.3mm (5.08mm pitch),1,Blocks DC voltage on 5V passive buzzer coil
+C5-C6,Actuator Noise Caps,100 nF (0.1 uF) 50V,Ceramic Disc (5.08mm),2,1x across J2 Pump; 1x across J3 Solenoid
+C9,9V Printer Bulk Cap,1000 uF 25V,Radial 10mm (7.62mm pitch),1,Buffers 1.5-2.5A thermal printhead current spikes at J6
+C10-C11,L293D Decoupling Caps,100 nF (0.1 uF) 50V,Ceramic Disc (5.08mm),2,C10 at L293D Pin 8 (VCC2); C11 at L293D Pin 16 (VCC1)
+BZ1,5V Passive Buzzer / Speaker,5V Passive Piezo / Small Speaker,12mm THT (7.62mm pitch),1,Driven by L293D 2Y via R3 + C4 (tone on D32)
+J1,12V DC Power Input,2-Pin 5.08mm Screw Terminal,THT 2-Pin (5.08mm),1,Main 12V (3A-5A) adapter input; Pin 2 = Star Ground
+J2,12V Air Pump Connector,2-Pin 5.08mm Screw Terminal,THT 2-Pin (5.08mm),1,12V Air Pump (<600mA)
+J3,12V Solenoid Connector,2-Pin 5.08mm Screw Terminal,THT 2-Pin (5.08mm),1,12V Solenoid Valve (<600mA)
+J4,Start Button Connector,2-Pin 5.08mm / JST Header,THT 2-Pin (5.08mm),1,External Normally-Open push button (D27 to GND)
+J5,T7-US Printer UART,4-Pin 2.54mm JST-XH Header,THT 4-Pin (2.54mm),1,Pin 3 (RX) <- D13; Pin 4 (GND); DTR & TX left NC
+J6,T7-US Printer Power,2-Pin 5.08mm / JST Terminal,THT 2-Pin (7.62mm),1,Pin 2 = +9V from U6; Pin 1 = Regulator GND
+JP1-JP25,Top-Side Wire Jumpers,22 AWG Insulated Jumper Wire,THT Wire Bridges,25,See pcb/top_placement_and_jumpers.svg & pcb/DRC_REPORT.txt
 H1-H4,Mounting Holes,M3 (3.2mm drill / 6mm pad),M3 Standoff,4,Corner mounting holes

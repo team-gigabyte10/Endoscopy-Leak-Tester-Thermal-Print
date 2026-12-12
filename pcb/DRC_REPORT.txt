@@ -1,0 +1,40 @@
+========================================================
+ENDOSCOPY LEAK TESTER (v3 L293D) - AUTOMATED DRC REPORT
+========================================================
+Board Size        : 180.0 mm x 130.0 mm (Single-Sided Bottom Copper)
+Total Pads        : 174
+Total Trace Paths : 157
+Top Wire Jumpers  : 25
+Minimum Clearance : 0.74 mm (Required >= 0.60 mm)
+--------------------------------------------------------
+[PASS] 1. Net Connectivity   : 100% of nets connected (0 open nets)
+[PASS] 2. Short Circuit Check: 0 shorts
+[PASS] 3. Clearance Check    : 0 violations (all gaps >= 0.60 mm)
+[PASS] 4. Antenna Keep-Out   : Copper-free zone verified
+--------------------------------------------------------
+TOP-SIDE WIRE JUMPERS:
+  JP1  | Net: PUMP_OUT   | (33.0, 75.0) -> (25.0, 75.0) mm
+  JP2  | Net: SPK_RAW    | (33.0, 83.0) -> (25.0, 83.0) mm
+  JP3  | Net: +5V        | (81.0, 62.0) -> (88.0, 62.0) mm
+  JP4  | Net: IO5_CS     | (143.0, 46.0) -> (143.0, 23.0) mm
+  JP5  | Net: IO4_DC     | (149.0, 55.0) -> (149.0, 35.0) mm
+  JP6  | Net: IO21_SDA   | (138.0, 29.0) -> (165.0, 29.0) mm
+  JP7  | Net: IO22_SCL   | (133.0, 27.0) -> (133.0, 21.0) mm
+  JP8  | Net: IO13_PRT   | (86.0, 54.0) -> (86.0, 68.0) mm
+  JP9  | Net: IO25_SOL   | (87.0, 41.0) -> (87.0, 74.0) mm
+  JP10 | Net: IO32_SPK   | (41.0, 62.0) -> (41.0, 85.0) mm
+  JP11 | Net: IO34_ADC   | (104.0, 68.0) -> (104.0, 62.0) mm
+  JP12 | Net: +5V        | (53.0, 50.0) -> (53.0, 68.0) mm
+  JP13 | Net: +5V        | (48.0, 68.0) -> (48.0, 97.0) mm
+  JP14 | Net: +5V        | (57.0, 50.0) -> (75.0, 50.0) mm
+  JP15 | Net: +5V        | (81.0, 58.0) -> (124.0, 58.0) mm
+  JP16 | Net: +3V3       | (110.0, 22.0) -> (149.0, 22.0) mm
+  JP17 | Net: +3V3       | (159.0, 21.0) -> (165.0, 21.0) mm
+  JP18 | Net: GND        | (18.0, 36.0) -> (26.0, 36.0) mm
+  JP19 | Net: GND        | (27.0, 106.0) -> (27.0, 98.0) mm
+  JP20 | Net: GND        | (23.0, 95.0) -> (23.0, 79.0) mm
+  JP21 | Net: GND        | (23.0, 79.0) -> (35.0, 79.0) mm
+  JP22 | Net: GND        | (25.0, 57.0) -> (44.0, 57.0) mm
+  JP23 | Net: GND        | (59.0, 62.0) -> (59.0, 72.0) mm
+  JP24 | Net: GND        | (62.0, 58.0) -> (75.0, 58.0) mm
+  JP25 | Net: GND        | (80.0, 68.0) -> (80.0, 77.0) mm
