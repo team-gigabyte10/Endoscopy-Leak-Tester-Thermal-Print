@@ -53,8 +53,8 @@ LiquidCrystal lcd(4, 15, 16, 17, 18, 19);
 RTC_DS3231 rtc;
 
 // --- WiFi & NTP Configuration ---
-const char* ssid       = "RFID";
-const char* password   = "rfid2025";
+const char* ssid       = "Endocare";
+const char* password   = "endo2025";
 const char* ntpServer  = "pool.ntp.org";
 const long  gmtOffset_sec = 21600; // +06:00 timezone (Bangladesh)
 const int   daylightOffset_sec = 0;
@@ -134,12 +134,13 @@ void setup() {
   // Disable ESP32 brownout detector to prevent reboot from brief motor inrush surge
   WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);
 
+  // Power rail stabilization delay before switching pins or drawing load
+  delay(200);
+
   Serial.begin(115200);
+  Serial.println("\n--- Endoscopy Leak Tester Booting ---");
 
-  // Initialize Actuator & Sensor Pins
-  pinMode(relayPin, OUTPUT);
-  turnRelayOn();              // Energize relay immediately for 3 seconds upon ESP32 power-on
-
+  // Initialize Actuator & Sensor Pins (ensure safe idle states)
   pinMode(pumpPin, OUTPUT);
   turnPumpOff();              // Ensure Pump is OFF initially
 
@@ -154,9 +155,16 @@ void setup() {
   // Initialize LCD
   lcd.begin(16, 2);
   lcd.clear();
-  lcd.print("Initializing...");
+  lcd.print("System Starting");
 
-  // Auto-zero calibration at startup with sensor health sanity check
+  // --- STAGE 1: Relay Pulse (Active for exactly 3 seconds) ---
+  // Run isolated FIRST while RF (WiFi/Bluetooth) radios are completely OFF
+  pinMode(relayPin, OUTPUT);
+  turnRelayOn();
+  lcd.setCursor(0, 1);
+  lcd.print("Aux Relay: ON   ");
+
+  // Perform sensor auto-zero calibration while relay pulse is active
   long sumZero = 0;
   for (int i = 0; i < 50; i++) {
     sumZero += analogRead(sensorPin);
@@ -174,7 +182,7 @@ void setup() {
     lcd.print("ADC: ");
     lcd.print(startupRaw);
     playFailSound();
-    delay(2000);
+    delay(1500);
   } else {
     sensorFault = false;
     adcZero = startupRaw;
@@ -189,15 +197,25 @@ void setup() {
     Serial.println("Couldn't find RTC module!");
   }
 
-  // Brief NTP Time Sync over WiFi
+  // Wait until full 3.0s relay pulse duration completes, then de-energize
+  while (relayActive && (millis() - relayPowerOnMillis < RELAY_PULSE_DURATION_MS)) {
+    delay(50);
+  }
+  turnRelayOff();
+
+  // Power rail settling delay after relay de-energizes before turning on RF radio
+  delay(200);
+
+  // --- STAGE 2: WiFi & NTP Time Sync ---
+  // Completely safe to use WiFi RF transmitter now because Relay is de-energized
   lcd.clear();
   lcd.print("Syncing Time...");
+  WiFi.mode(WIFI_STA);
   WiFi.begin(ssid, password);
   Serial.print("Connecting to WiFi");
   int wifiAttempts = 0;
   while (WiFi.status() != WL_CONNECTED && wifiAttempts < 10) { // Wait up to 5 seconds
     delay(500);
-    checkRelayTimeout(); // Cut relay OFF at exactly 3.0s even while WiFi is waiting
     Serial.print(".");
     wifiAttempts++;
   }
@@ -207,7 +225,7 @@ void setup() {
     Serial.println("WiFi connected!");
     configTime(gmtOffset_sec, daylightOffset_sec, ntpServer);
     struct tm timeinfo;
-    if (getLocalTime(&timeinfo, 10000)) {
+    if (getLocalTime(&timeinfo, 6000)) {
       Serial.println("Time synced from NTP!");
       if (rtcFound) {
         rtc.adjust(DateTime(timeinfo.tm_year + 1900, timeinfo.tm_mon + 1, timeinfo.tm_mday,
@@ -217,15 +235,16 @@ void setup() {
     } else {
       Serial.println("Failed to obtain time from NTP.");
     }
-    // Disconnect WiFi to conserve power and keep 2.4GHz radio clear for Bluetooth
-    WiFi.disconnect(true);
-    WiFi.mode(WIFI_OFF);
   } else {
     Serial.println("WiFi connection failed. Proceeding with existing RTC time...");
-    WiFi.mode(WIFI_OFF);
   }
 
-  // Start Bluetooth as Master for Deli thermal printer
+  // Shut WiFi radio OFF completely before starting Bluetooth to prevent dual-RF current spikes
+  WiFi.disconnect(true);
+  WiFi.mode(WIFI_OFF);
+  delay(100);
+
+  // --- STAGE 3: Start Bluetooth as Master for Deli thermal printer ---
   SerialBT.begin("ESP32_Master", true);
   Serial.println("Bluetooth master started.");
 
